@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Pengeluaran Mardi</title>
+    <meta name="description"
+        content="Aplikasi pencatatan pengeluaran premium dengan desain modern dan analisis visual.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f97316">
+    <script src="config.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-overlay">
+        <div class="login-decoration dec-1"></div>
+        <div class="login-decoration dec-2"></div>
+        <div class="login-card" style="position: relative; z-index: 10;">
+            <div class="logo" style="margin-bottom: 2.5rem;">
+                <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.05); border-radius: 24px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);">
+                    <i data-lucide="lock" style="width: 40px; height: 40px; color: var(--primary);"></i>
+                </div>
+                <h2 style="font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Akses Terkunci</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.5rem;">Masukkan PIN rahasia Anda</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group" style="position: relative;">
+                    <input type="password" id="login-pin" placeholder="••••••" required style="text-align: center; letter-spacing: 0.75rem; font-size: 1.75rem; padding: 1.25rem; border-radius: 20px; background: rgba(0,0,0,0.2); box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05);">
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 1rem; padding: 1.25rem; border-radius: 20px; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    Buka Aplikasi <i data-lucide="arrow-right" style="width: 20px; height: 20px;"></i>
+                </button>
+            </form>
+            <div id="login-error" style="color: var(--danger); font-size: 0.9rem; text-align: center; margin-top: 1.25rem; display: none; background: rgba(244, 63, 94, 0.1); padding: 0.75rem; border-radius: 12px; border: 1px solid rgba(244, 63, 94, 0.2);">PIN salah, silakan coba lagi.</div>
+        </div>
+    </div>
+
+    <div class="container" id="app-container" style="display: none;">
+        <header>
+            <div class="logo">
+                <img src="logo.png" alt="Logo" class="app-logo" onerror="this.style.display='none'">
+                <h1>Catatan Pengeluaran Mardi</h1>
+            </div>
+            <div class="user-profile" style="position: absolute; top: 1rem; right: 1rem; z-index: 100; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <div id="sync-indicator" class="sync-indicator-mini online">
+                        <div class="sync-dot"></div> Tersinkronisasi
+                    </div>
+                    <select id="theme-selector" onchange="changeTheme(this.value)" style="padding: 0.5rem 1rem; border-radius: 20px; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--surface-border); outline: none; cursor: pointer; font-size: 0.9rem; backdrop-filter: var(--glass-blur);">
+                        <option value="default">Tema: Default (Dark)</option>
+                        <option value="light">Tema: Light</option>
+                        <option value="nature">Tema: Nature</option>
+                        <option value="sunset">Tema: Sunset</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button onclick="changePin()" style="background: none; border: none; color: var(--secondary); cursor: pointer; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 4px; transition: color 0.2s;">
+                        <i data-lucide="key" style="width: 14px; height: 14px;"></i> Ganti PIN
+                    </button>
+                    <button onclick="logout()" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 4px; transition: color 0.2s;">
+                        <i data-lucide="log-out" style="width: 14px; height: 14px;"></i> Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+        <nav class="main-nav">
+            <button class="nav-item active" onclick="showSection('dashboard-section')">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </button>
+            <button class="nav-item" onclick="showSection('history-section')">
+                <i data-lucide="history"></i> Riwayat
+            </button>
+            <button class="nav-item" onclick="showSection('daily-report-section')">
+                <i data-lucide="calendar-days"></i> Laporan Harian
+            </button>
+            <button class="nav-item" onclick="showSection('monthly-report-section')">
+                <i data-lucide="bar-chart-3"></i> Laporan Bulanan
+            </button>
+        </nav>
+
+        <div id="dashboard-section" class="page-section active">
+            <div class="dashboard-layout">
+                <!-- Left Sidebar: Summary -->
+                <aside class="summary-sidebar">
+                    <div class="card card-balance">
+                        <div class="card-title"><i data-lucide="wallet"></i> Saldo</div>
+                        <div class="card-value" id="total-balance">Rp 0</div>
+                    </div>
+                    <div class="card card-daily">
+                        <div class="card-title"><i data-lucide="calendar"></i> Jatah Harian</div>
+                        <div class="card-value" id="daily-allowance">Rp 0</div>
+                        <div class="card-meta" id="days-remaining">Hingga tgl 25</div>
+                    </div>
+                    <div class="card card-daily-remaining">
+                        <div class="card-title"><i data-lucide="clock"></i> Sisa Jatah Hari Ini</div>
+                        <div class="card-value" id="daily-remaining">Rp 0</div>
+                        <div class="card-meta" id="today-expense-meta">Terpakai Hari Ini: Rp 0</div>
+                    </div>
+                    <div class="card card-income">
+                        <div class="card-title"><i data-lucide="trending-up"></i> Pemasukan</div>
+                        <div class="card-value income" id="total-income">Rp 0</div>
+                    </div>
+                    <div class="card card-expense">
+                        <div class="card-title"><i data-lucide="trending-down"></i> Pengeluaran</div>
+                        <div class="card-value expense" id="total-expense">Rp 0</div>
+                    </div>
+                </aside>
+
+                <!-- Right Sidebar: Action -->
+                <aside class="action-sidebar">
+                    <div class="card form-card">
+                        <div class="section-title">Tambah Transaksi</div>
+                        <form id="expense-form">
+                            <div class="form-group">
+                                <label for="title">Nama Transaksi</label>
+                                <input type="text" id="title" placeholder="Gaji / Kopi" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Jumlah (Rp)</label>
+                                <input type="number" id="amount" placeholder="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="type">Jenis</label>
+                                <select id="type" required>
+                                    <option value="expense">Pengeluaran</option>
+                                    <option value="income">Pemasukan</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="category">Kategori</label>
+                                <select id="category" required>
+                                    <option value="makan">Makanan</option>
+                                    <option value="transport">Transport</option>
+                                    <option value="belanja">Belanja</option>
+                                    <option value="hiburan">Hiburan</option>
+                                    <option value="lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="date">Tanggal</label>
+                                <input type="date" id="date" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Catat Sekarang</button>
+                        </form>
+
+                        <div class="chart-container">
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <div id="history-section" class="page-section">
+            <div class="section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                    Riwayat Transaksi
+                    <span class="count-badge" id="transaction-count">0 transaksi</span>
+                </div>
+                <select id="sort-transactions" style="padding: 0.4rem 0.8rem; border-radius: 8px; background: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); font-size: 0.85rem; outline: none; cursor: pointer;" onchange="renderTransactions(true)">
+                    <option value="date-desc">Waktu (Terbaru)</option>
+                    <option value="date-asc">Waktu (Terlama)</option>
+                    <option value="amount-desc">Jumlah (Terbesar)</option>
+                    <option value="amount-asc">Jumlah (Terkecil)</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 1.5rem; position: relative;">
+                <i data-lucide="search" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted);"></i>
+                <input type="text" id="search-transactions" placeholder="Cari transaksi (nama atau kategori)..." onkeyup="renderTransactions(true)" style="padding-left: 2.5rem; border-radius: 12px; background: rgba(255,255,255,0.02); width: 100%;">
+            </div>
+            <div class="transaction-list" id="transaction-list">
+                <!-- Transactions injected here -->
+            </div>
+            <div id="pagination-controls" style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2rem;"></div>
+        </div>
+
+        <div id="daily-report-section" class="page-section">
+            <div class="section-title">
+                Laporan Harian
+                <div class="filter-group">
+                    <input type="date" id="report-date-filter" class="date-picker-compact">
+                </div>
+            </div>
+            <div class="report-container" id="daily-report">
+                <!-- Daily report will be injected here -->
+            </div>
+        </div>
+
+        <div id="monthly-report-section" class="page-section">
+            <div class="section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>Laporan Bulanan</div>
+                <div style="display: flex; gap: 0.5rem;" class="no-print">
+                    <button onclick="downloadCSV()" class="btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem; background: var(--success); color: white;">
+                        <i data-lucide="download" style="width: 16px; height: 16px;"></i> CSV
+                    </button>
+                    <button onclick="printReport()" class="btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem; background: var(--secondary); color: white;">
+                        <i data-lucide="printer" style="width: 16px; height: 16px;"></i> PDF / Cetak
+                    </button>
+                </div>
+            </div>
+            <div class="report-container" id="monthly-report">
+                <!-- Monthly report will be injected here -->
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js?v=new"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered!'))
+                    .catch(err => console.log('Service Worker failed:', err));
+            });
+        }
+    </script>
+</body>
+
+</html>
